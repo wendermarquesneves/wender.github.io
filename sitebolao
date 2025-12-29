@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Bolão Mega-Sena</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f3f3;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 { color: #1b5e20; }
+    input {
+      padding: 8px;
+      width: 250px;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 8px;
+      max-width: 520px;
+      margin: 20px auto;
+    }
+    .number {
+      background: white;
+      border: 2px solid #1b5e20;
+      border-radius: 50%;
+      padding: 12px 0;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .selected {
+      background: #1b5e20;
+      color: white;
+    }
+    button {
+      padding: 10px 25px;
+      font-size: 16px;
+      margin: 8px;
+      border: none;
+      border-radius: 5px;
+      background: #1b5e20;
+      color: white;
+      cursor: pointer;
+    }
+    .info {
+      font-weight: bold;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Bolão da Mega-Sena</h1>
+
+<input type="text" id="nome" placeholder="Seu nome ou apelido">
+
+<div class="info" id="info">Jogo 1 de 5</div>
+
+<form id="https://forms.gle/EE4L8m9SoukchKPE7" method="POST" target="hidden_iframe">
+  <input type="hidden" name="entry.1111111111" id="f_nome">
+  <input type="hidden" name="entry.2222222222" id="jogo1">
+  <input type="hidden" name="entry.3333333333" id="jogo2">
+  <input type="hidden" name="entry.4444444444" id="jogo3">
+  <input type="hidden" name="entry.5555555555" id="jogo4">
+  <input type="hidden" name="entry.6666666666" id="jogo5">
+
+  <div class="grid" id="grid"></div>
+
+  <button type="button" onclick="salvarJogo()">Salvar jogo</button>
+  <button type="button" onclick="enviarTudo()">Enviar todos</button>
+</form>
+
+<iframe name="hidden_iframe" style="display:none;"></iframe>
+
+<script>
+  const grid = document.getElementById("grid");
+  const info = document.getElementById("info");
+
+  let selecionados = [];
+  let jogos = [];
+  let jogoAtual = 1;
+
+  for (let i = 1; i <= 60; i++) {
+    const div = document.createElement("div");
+    div.className = "number";
+    div.innerText = i.toString().padStart(2, "0");
+
+    div.onclick = () => {
+      if (div.classList.contains("selected")) {
+        div.classList.remove("selected");
+        selecionados = selecionados.filter(n => n !== i);
+      } else {
+        if (selecionados.length >= 6) {
+          alert("Máximo de 6 números por jogo!");
+          return;
+        }
+        div.classList.add("selected");
+        selecionados.push(i);
+      }
+    };
+    grid.appendChild(div);
+  }
+
+  function salvarJogo() {
+    if (selecionados.length !== 6) {
+      alert("Selecione exatamente 6 números.");
+      return;
+    }
+
+    jogos.push(
+      selecionados
+        .sort((a,b)=>a-b)
+        .map(n => n.toString().padStart(2, "0"))
+        .join(", ")
+    );
+
+    selecionados = [];
+    document.querySelectorAll(".number").forEach(n => n.classList.remove("selected"));
+
+    if (jogos.length < 5) {
+      jogoAtual++;
+      info.innerText = `Jogo ${jogoAtual} de 5`;
+    } else {
+      info.innerText = "Todos os jogos preenchidos";
+    }
+  }
+
+  function enviarTudo() {
+    if (jogos.length !== 5) {
+      alert("Você precisa completar os 5 jogos antes de enviar.");
+      return;
+    }
+
+    document.getElementById("f_nome").value = document.getElementById("nome").value;
+
+    document.getElementById("jogo1").value = jogos[0];
+    document.getElementById("jogo2").value = jogos[1];
+    document.getElementById("jogo3").value = jogos[2];
+    document.getElementById("jogo4").value = jogos[3];
+    document.getElementById("jogo5").value = jogos[4];
+
+    document.getElementById("meuForm").action =
+      "https://docs.google.com/forms/d/e/SEU_ID_DO_FORM/formResponse";
+
+    document.getElementById("meuForm").submit();
+
+    alert("Bolão enviado com sucesso!");
+  }
+</script>
+
+</body>
+</html>
